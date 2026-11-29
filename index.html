@@ -17,7 +17,7 @@ LAYOUT: одна сцена на весь екран; внизу тонка па
 */
 :root{--bg:#0b0b0d;--ink:#f4efe6;--gold:#e8c37a;--glass:rgba(20,20,24,.55)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Manrope,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:15px/1.4 Manrope,system-ui,sans-serif;overflow:hidden}
 img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;user-select:none}
 .stage:active{cursor:grabbing}
@@ -213,7 +213,18 @@ addEventListener('keydown',e=>{
   else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);
   else if(e.key==='f'||e.key==='а')fs();
 });
-let wl=0;addEventListener('wheel',e=>{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;const t=Date.now();if(t<wl||Math.abs(d)<6)return;wl=t+800;go(cur+(d>0?1:-1))},{passive:true});
+/* trackpad/mouse: one swipe gesture = one slide; the inertia tail is ignored until the wheel goes quiet */
+let acc=0,locked=false,quiet,lastGo=0,lastAbs=0;
+addEventListener('wheel',e=>{
+  e.preventDefault();
+  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,a=Math.abs(d),t=performance.now();
+  /* a fresh swipe while the old one is still coasting: the delta jumps up again */
+  if(locked&&t-lastGo>500&&a>12&&a>lastAbs*2.2){locked=false;acc=0}
+  lastAbs=a;
+  clearTimeout(quiet);quiet=setTimeout(()=>{locked=false;acc=0;lastAbs=0},200);
+  if(locked||t-lastGo<450)return;
+  acc+=d;if(Math.abs(acc)>45){locked=true;lastGo=t;go(cur+(acc>0?1:-1));acc=0}
+},{passive:false});
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 dotBtns.forEach((b,k)=>b.onclick=()=>go(k));
 function fs(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const r=d.documentElement;const p=(r.requestFullscreen||r.webkitRequestFullscreen)?.call(r);p&&p.catch&&p.catch(()=>{})}}catch(e){}}
