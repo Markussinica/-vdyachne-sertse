@@ -6,7 +6,7 @@
 <title>Вдячне серце мами</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Unbounded:wght@600;800&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: кінематографічна історія, яку перемикаєш дотиком — тихо, тепло, велико
@@ -37,11 +37,15 @@ img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 /* stack */
 .sframe{position:absolute;left:50%;top:50%;width:min(92vw,calc(78vh * 16 / 9));aspect-ratio:16/9;margin-left:calc(min(92vw,calc(78vh * 16 / 9)) / -2);margin-top:calc(min(92vw,calc(78vh * 16 / 9)) * -9 / 32);border-radius:clamp(10px,1.4vw,22px);overflow:hidden;box-shadow:0 -20px 80px -20px rgba(0,0,0,.95)}
 .sframe img{width:100%;height:100%;object-fit:cover}
-/* finale */
-.fin{position:absolute;inset:auto 0 0 0;padding:20vh 6vw 110px;z-index:4;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.75))}
-.fin p{margin:0 auto;max-width:20ch;font:600 clamp(28px,5.4vw,80px)/1.08 Unbounded,system-ui,sans-serif;letter-spacing:-.01em;text-wrap:balance}
-.fin p .w{display:inline-block;margin-right:.25em}
-.fin p em{font-style:normal;color:var(--gold)}
+/* slide 14: neutral, the line at the bottom */
+#end{background:radial-gradient(ellipse 80% 70% at 50% 38%,#3b302a 0%,#1d1715 55%,#0e0b0b 100%)}
+.endglow{position:absolute;left:50%;top:38%;width:70vmin;height:70vmin;margin:-35vmin 0 0 -35vmin;border-radius:50%;background:radial-gradient(circle,rgba(232,195,122,.22),transparent 65%);filter:blur(10px);animation:glow 7s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.12);opacity:.7}}
+.endtxt{position:absolute;inset:auto 0 0 0;padding:0 6vw max(110px,16vh);text-align:center}
+.endtxt p{margin:0 auto;max-width:20ch;font:400 clamp(40px,7vw,104px)/1.1 "Marck Script",cursive;color:#f1e6d3;text-wrap:balance;text-shadow:0 4px 30px rgba(0,0,0,.4)}
+.endtxt p .w{display:inline-block;margin-right:.22em}
+.endtxt p em{font-style:normal;color:var(--gold)}
+@media(prefers-reduced-motion:reduce){.endglow{animation:none}}
 /* panel */
 .bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);max-width:calc(100vw - 20px);z-index:20;transition:opacity .4s}
 body.idle .bar{opacity:.25}
@@ -78,8 +82,9 @@ button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;s
   <!-- сцена 4: фінал -->
   <div class="layer" id="fin">
     <div class="full" id="finImg"><img class="blurbg" src="img/t13.jpg" alt=""><img class="pic" id="finPic" src="img/s13.jpg" alt="Діти йдуть брудною дорогою"></div>
-    <div class="fin"><p id="finLine">Вдячність — <em>це вибір.</em></p></div>
   </div>
+  <!-- сцена 5: нейтральний 14-й слайд -->
+  <div class="layer" id="end"><div class="endglow"></div><div class="endtxt"><p id="finLine">Вдячність&nbsp;— <em>це вибір.</em></p></div></div>
 </main>
 <nav class="bar" id="bar" aria-label="Керування">
   <button id="prev" aria-label="Попередній"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -93,7 +98,7 @@ button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;s
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
 {
-const N=13,pad=n=>String(n).padStart(2,'0'),$=id=>document.getElementById(id);
+const N=14,pad=n=>String(n).padStart(2,'0'),$=id=>document.getElementById(id);
 const gal=[["Мама з дітьми серед іграшок",4],["Жінка біля вікна з чашкою чаю",5],["Гори білизни для прання",6],["Усміхнені діти",7],["Раковина з немитим посудом",8]];
 const stk=[["Кухня з посудом і бідна родина за столом",9],["Діти їдять з мисок",10],["Передпокій, повний дитячого взуття",11],["Дівчинка серед повної шафи одягу та взуття",12]];
 $('track').innerHTML=gal.map(([a,n])=>`<figure class="card"><img src="img/s${pad(n)}.jpg" alt="${a}" decoding="async"></figure>`).join('');
@@ -112,12 +117,12 @@ const F='brightness(1) blur(0px)';
 
 function build(){
   if(tl)tl.kill();
-  const all=['#intro','#introImg','#introNext','#verseB','#verseBpic','#gal','#track','#ghost','#stack','#fin','#finImg','#finPic',...cards,...cimgs,...frames,...line.querySelectorAll('.w')];
+  const all=['#intro','#introImg','#introNext','#verseB','#verseBpic','#gal','#track','#ghost','#stack','#fin','#finImg','#finPic','#end',...cards,...cimgs,...frames,...line.querySelectorAll('.w')];
   gsap.set(all,{clearProps:'transform,opacity,visibility,filter,clipPath,borderRadius'});
-  gsap.set(['#introImg','#introNext','#intro','#gal','#stack',...cards,...frames],{filter:F});
+  gsap.set(['#introImg','#introNext','#intro','#gal','#stack','#fin',...cards,...frames],{filter:F});
   gsap.set('#introNext',{opacity:0,scale:1.15,filter:'brightness(1) blur(14px)'});
   gsap.set('#verseB',{clipPath:'inset(100% 0% 0% 0%)'});
-  gsap.set(['#gal','#stack','#fin'],{autoAlpha:0});
+  gsap.set(['#gal','#stack','#fin','#end'],{autoAlpha:0});
   gsap.set('#track',{x:X(0)});
   cards.forEach((c,i)=>gsap.set(c,i?{rotateY:-20,scale:.85,filter:'brightness(.45) blur(0px)'}:{}));
   cimgs.forEach((m,i)=>gsap.set(m,{xPercent:i?-9:0}));
@@ -162,13 +167,17 @@ function build(){
       .to(frames[i-1],{scale:.86,filter:'brightness(.3) blur(3px)',duration:.7,ease:'power2.out'},'<')
       .addLabel('s'+(9+i));
   }
-  /* 12 → 13: window opens to the last slide, words rise */
+  /* 12 → 13: window opens to the last photo */
   tl.to('#stack',{scale:.9,autoAlpha:0,duration:.6,ease:'power2.in'})
     .set('#fin',{autoAlpha:1},'<+=0.05')
     .to('#finImg',{clipPath:'inset(0% 0% round 0px)',duration:.9,ease:'power3.inOut'},'<.15')
     .fromTo('#finPic',{scale:1.35},{scale:1,duration:1,ease:'power2.out'},'<')
-    .to(line.querySelectorAll('.w'),{yPercent:0,opacity:1,stagger:.08,duration:.4,ease:'back.out(1.5)'},'-=.35')
-    .addLabel('s13');
+    .addLabel('s13')
+  /* 13 → 14: the photo fades into a calm neutral slide, the line rises at the bottom */
+    .to('#fin',{scale:.92,autoAlpha:0,filter:'blur(8px)',duration:.9,ease:'power2.inOut'})
+    .fromTo('#end',{autoAlpha:0},{autoAlpha:1,duration:.9,ease:'power2.inOut'},'<')
+    .to(line.querySelectorAll('.w'),{yPercent:0,opacity:1,stagger:.12,duration:.6,ease:'power3.out'},'-=.3')
+    .addLabel('s14');
   tl.seek('s'+(cur+1));
 }
 
