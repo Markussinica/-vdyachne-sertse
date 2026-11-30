@@ -28,9 +28,6 @@ img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 @media (max-aspect-ratio:4/3){.full .pic{position:absolute;left:0;top:50%;height:auto;aspect-ratio:16/9;transform:translateY(-50%)}}
 @media (min-aspect-ratio:4/3){.blurbg{display:none}}
 .shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.45))}
-.big{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3}
-.big h1{margin:0;font:800 clamp(40px,13vw,230px)/.9 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;color:#dfe8ef;filter:drop-shadow(0 10px 40px rgba(0,0,0,.5))}
-.big .ch{display:inline-block;background:url(img/s02.jpg) center/cover;-webkit-background-clip:text;background-clip:text;color:transparent}
 /* gallery */
 .gal{display:flex;align-items:center;perspective:1400px}
 .ghost{position:absolute;top:50%;left:0;transform:translateY(-50%);font:800 clamp(80px,22vw,360px)/1 Unbounded,system-ui,sans-serif;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px rgba(232,195,122,.22)}
@@ -73,7 +70,6 @@ button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;s
     <div class="full" id="introNext"><img class="blurbg" src="img/t02.jpg" alt=""><img class="pic" src="img/s02.jpg" alt="1 Солунян 5:18 — За все дякуйте, бо така воля Божа про вас у Христі Ісусі"></div>
     <div class="full" id="verseB"><img class="blurbg" src="img/t03.jpg" alt=""><img class="pic" id="verseBpic" src="img/s03.jpg" alt="Я вдячна Богу за…"></div>
     <div class="full" id="introImg"><img class="blurbg" src="img/t01.jpg" alt=""><img class="pic" src="img/s01.jpg" alt="Світло вдячного серця"><div class="shade"></div></div>
-    <div class="big"><h1 id="word" aria-hidden="true">ВДЯЧНІСТЬ</h1></div>
   </div>
   <!-- сцена 2: галерея -->
   <div class="layer gal" id="gal"><div class="ghost" id="ghost">ЗА ВСЕ ДЯКУЙТЕ · ЗА ВСЕ ДЯКУЙТЕ · ЗА ВСЕ ДЯКУЙТЕ</div><div class="track" id="track"></div></div>
@@ -103,17 +99,12 @@ const stk=[["Кухня з посудом і бідна родина за сто
 $('track').innerHTML=gal.map(([a,n])=>`<figure class="card"><img src="img/s${pad(n)}.jpg" alt="${a}" decoding="async"></figure>`).join('');
 $('stack').innerHTML=stk.map(([a,n])=>`<div class="sframe"><img src="img/s${pad(n)}.jpg" alt="${a}" decoding="async"></div>`).join('');
 $('dots').innerHTML=Array.from({length:N},(_,i)=>`<button aria-label="Слайд ${i+1}"><i></i></button>`).join('');
-const word=$('word');word.innerHTML=[...word.textContent].map(c=>`<span class="ch">${c}</span>`).join('');
 const line=$('finLine');line.innerHTML=line.innerHTML.replace(/(<em>)?([^<\s]+)(<\/em>)?/g,(m,a,w,b)=>`${a||''}<span class="w">${w}</span>${b||''}`);
-const chs=[...word.querySelectorAll('.ch')],cards=[...document.querySelectorAll('.card')],cimgs=cards.map(c=>c.firstElementChild),frames=[...document.querySelectorAll('.sframe')];
+const cards=[...document.querySelectorAll('.card')],cimgs=cards.map(c=>c.firstElementChild),frames=[...document.querySelectorAll('.sframe')];
 const dotBtns=[...$('dots').children];
 
 if(!window.gsap){document.documentElement.classList.add('nogsap');}
 else{
-/* each letter carries its own piece of the winter picture */
-function fillWord(){const W=word.offsetWidth,H=word.offsetHeight;let iw=W,ih=W*9/16;if(ih<H){ih=H;iw=H*16/9}
-  chs.forEach(c=>{c.style.backgroundSize=`${iw}px ${ih}px`;c.style.backgroundPosition=`${(W-iw)/2-c.offsetLeft}px ${(H-ih)/2-c.offsetTop}px`})}
-
 let tl=null,cur=0,play=null;
 const SPEED=1; /* >1 = faster */
 const X=k=>{const c=cards[k];return innerWidth/2-(c.offsetLeft+c.offsetWidth/2)};
@@ -121,13 +112,11 @@ const F='brightness(1) blur(0px)';
 
 function build(){
   if(tl)tl.kill();
-  const all=['#intro','#introImg','#introNext','#verseB','#verseBpic','#word','#gal','#track','#ghost','#stack','#fin','#finImg','#finPic',...chs,...cards,...cimgs,...frames,...line.querySelectorAll('.w')];
+  const all=['#intro','#introImg','#introNext','#verseB','#verseBpic','#gal','#track','#ghost','#stack','#fin','#finImg','#finPic',...cards,...cimgs,...frames,...line.querySelectorAll('.w')];
   gsap.set(all,{clearProps:'transform,opacity,visibility,filter,clipPath,borderRadius'});
-  fillWord();
   gsap.set(['#introImg','#introNext','#intro','#gal','#stack',...cards,...frames],{filter:F});
-  gsap.set('#introNext',{opacity:0,scale:1.25});
+  gsap.set('#introNext',{opacity:0,scale:1.15,filter:'brightness(1) blur(14px)'});
   gsap.set('#verseB',{clipPath:'inset(100% 0% 0% 0%)'});
-  gsap.set(chs,{yPercent:120,opacity:0,rotate:8});
   gsap.set(['#gal','#stack','#fin'],{autoAlpha:0});
   gsap.set('#track',{x:X(0)});
   cards.forEach((c,i)=>gsap.set(c,i?{rotateY:-20,scale:.85,filter:'brightness(.45) blur(0px)'}:{}));
@@ -138,13 +127,9 @@ function build(){
 
   tl=gsap.timeline({paused:true});
   tl.addLabel('s1')
-  /* 1 → 2: shrink, word rises, fly through the letters into the verse */
-    .to('#introImg',{scale:.62,borderRadius:28,filter:'brightness(.35) blur(2px)',duration:.6,ease:'power2.inOut'})
-    .to(chs,{yPercent:0,opacity:1,rotate:0,stagger:.035,duration:.4,ease:'back.out(1.7)'},'<.15')
-    .to('#word',{scale:30,duration:.75,ease:'power3.in'},'+=.12')
-    .to('#introImg',{opacity:0,scale:.4,duration:.35},'<')
-    .to('#introNext',{opacity:1,scale:1,duration:.7,ease:'power2.out'},'<.3')
-    .to('#word',{autoAlpha:0,duration:.18},'-=.22')
+  /* 1 → 2: the first slide drifts back, the verse comes into focus */
+    .to('#introImg',{scale:.88,opacity:0,filter:'brightness(.6) blur(8px)',duration:1,ease:'power2.inOut'})
+    .to('#introNext',{opacity:1,scale:1,filter:'brightness(1) blur(0px)',duration:1.1,ease:'power2.out'},'<.15')
     .addLabel('s2')
   /* 2 → 3: curtain */
     .to('#introNext',{filter:'brightness(.35) blur(0px)',scale:1.08,duration:.8,ease:'power2.inOut'})
