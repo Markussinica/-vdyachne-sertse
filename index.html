@@ -211,6 +211,7 @@ st.addEventListener('pointerup',e=>{
 st.addEventListener('contextmenu',e=>e.preventDefault());
 st.addEventListener('pointercancel',()=>p0=null);
 addEventListener('keydown',e=>{
+  lastKey=performance.now();
   /* a focused panel button must not also fire on Space/Enter */
   if(document.activeElement&&document.activeElement.tagName==='BUTTON'&&[' ','Enter','ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){document.activeElement.blur();if(e.key==='Enter'){e.preventDefault();go(cur+1);return}}
   if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
@@ -219,16 +220,22 @@ addEventListener('keydown',e=>{
   else if(e.key==='f'||e.key==='а')fs();
 });
 /* trackpad/mouse: one swipe gesture = one slide; the inertia tail is ignored until the wheel goes quiet */
-let acc=0,locked=false,quiet,lastGo=0,lastAbs=0;
+let locked=false,quiet,lastGo=0,lastAbs=0,lastKey=-1e9,win=[];
 addEventListener('wheel',e=>{
   e.preventDefault();
-  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,a=Math.abs(d),t=performance.now();
+  const horiz=Math.abs(e.deltaX)>Math.abs(e.deltaY),d=horiz?e.deltaX:e.deltaY,a=Math.abs(d),t=performance.now();
+  clearTimeout(quiet);quiet=setTimeout(()=>{locked=false;win=[];lastAbs=0},200);
+  /* a hand resting on the trackpad while using the keys must not flip slides */
+  if(t-lastKey<3000){win=[];return}
   /* a fresh swipe while the old one is still coasting: the delta jumps up again */
-  if(locked&&t-lastGo>500&&a>12&&a>lastAbs*2.2){locked=false;acc=0}
+  if(locked&&t-lastGo>500&&a>12&&a>lastAbs*2.2){locked=false;win=[]}
   lastAbs=a;
-  clearTimeout(quiet);quiet=setTimeout(()=>{locked=false;acc=0;lastAbs=0},200);
   if(locked||t-lastGo<450)return;
-  acc+=d;if(Math.abs(acc)>45){locked=true;lastGo=t;go(cur+(acc>0?1:-1));acc=0}
+  /* only a deliberate, fast movement counts: the sum over the last 300 ms, tiny drift ignored */
+  if(a<2.5)return;
+  win.push([t,d]);win=win.filter(w=>t-w[0]<300);
+  const sum=win.reduce((s,w)=>s+w[1],0);
+  if(Math.abs(sum)>(horiz?60:120)){locked=true;lastGo=t;win=[];go(cur+(sum>0?1:-1))}
 },{passive:false});
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 dotBtns.forEach((b,k)=>b.onclick=()=>go(k));
