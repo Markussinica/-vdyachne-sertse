@@ -2,7 +2,14 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Вдячне серце">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.json">
 <title>Вдячне серце мами</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -251,6 +258,8 @@ $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 dotBtns.forEach((b,k)=>b.onclick=()=>go(k));
 function fs(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const r=d.documentElement;const p=(r.requestFullscreen||r.webkitRequestFullscreen)?.call(r);p&&p.catch&&p.catch(()=>{})}}catch(e){}}
 $('fs').onclick=fs;
+/* iPhone has no fullscreen for pages: hide the button there (Add to Home Screen gives true full screen) */
+if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))$('fs').style.display='none';
 let idle;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),3500)};
 ['pointermove','pointerdown','keydown'].forEach(ev=>addEventListener(ev,wake,{passive:true}));wake();
 setTimeout(()=>$('hint').remove(),5500);
