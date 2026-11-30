@@ -44,9 +44,10 @@ img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .dust{position:absolute;inset:0;pointer-events:none}
 .dust i{position:absolute;bottom:-10px;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#d9a74f,rgba(217,167,79,0) 70%);opacity:0;animation:rise var(--d) linear var(--l) infinite}
 @keyframes rise{0%{transform:translate(0,0);opacity:0}15%{opacity:.85}85%{opacity:.6}100%{transform:translate(var(--x),-105vh);opacity:0}}
-.endtxt{position:absolute;left:0;right:0;top:40%;transform:translateY(-50%);padding:0 6vw;text-align:center}
-.endtxt p{margin:0 auto;max-width:20ch;font:400 clamp(42px,7.4vw,112px)/1.1 "Marck Script",cursive;color:#5b3b2a;text-wrap:balance}
-.endtxt p .w{display:inline-block;margin-right:.22em}
+.endtxt{position:absolute;left:0;right:0;top:45%;transform:translateY(-50%);padding:0 6vw;text-align:center}
+.endtxt p{display:inline-block;margin:0 auto;font:400 min(17vw,30vh)/1.05 "Marck Script",cursive;color:#5b3b2a;white-space:nowrap}
+.endtxt p .ln{display:block}
+.endtxt p .w{display:inline-block}
 .endtxt p em{font-style:normal;color:#b07b2c}
 .orn{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:clamp(14px,2.4vw,28px)}
 .orn b{display:block;height:1px;width:clamp(60px,12vw,170px);background:linear-gradient(90deg,transparent,#c29243)}
@@ -91,7 +92,7 @@ button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;s
     <div class="full" id="finImg"><img class="blurbg" src="img/t13.jpg" alt=""><img class="pic" id="finPic" src="img/s13.jpg" alt="Діти йдуть брудною дорогою"></div>
   </div>
   <!-- сцена 5: нейтральний 14-й слайд -->
-  <div class="layer" id="end"><div class="endglow"></div><div class="dust" id="dust"></div><div class="endtxt"><p id="finLine">Вдячність&nbsp;— <em>це вибір.</em></p><div class="orn" id="orn" aria-hidden="true"><b></b><i></i><b></b></div></div></div>
+  <div class="layer" id="end"><div class="endglow"></div><div class="dust" id="dust"></div><div class="endtxt"><p id="finLine" aria-label="Вдячність — це вибір."></p><div class="orn" id="orn" aria-hidden="true"><b></b><i></i><b></b></div></div></div>
 </main>
 <nav class="bar" id="bar" aria-label="Керування">
   <button id="prev" aria-label="Попередній"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -112,7 +113,10 @@ $('track').innerHTML=gal.map(([a,n])=>`<figure class="card"><img src="img/s${pad
 $('stack').innerHTML=stk.map(([a,n])=>`<div class="sframe"><img src="img/s${pad(n)}.jpg" alt="${a}" decoding="async"></div>`).join('');
 $('dots').innerHTML=Array.from({length:N},(_,i)=>`<button aria-label="Слайд ${i+1}"><i></i></button>`).join('');
 $('dust').innerHTML=Array.from({length:22},(_,i)=>{const r=(n)=>((Math.sin(i*12.9898+n)*43758.5453)%1+1)%1;return `<i style="left:${(r(1)*100).toFixed(1)}%;--s:${(3+r(2)*6).toFixed(1)}px;--d:${(9+r(3)*9).toFixed(1)}s;--l:${(-r(4)*18).toFixed(1)}s;--x:${((r(5)-.5)*120).toFixed(0)}px"></i>`}).join('');
-const line=$('finLine');line.innerHTML=line.innerHTML.replace(/(<em>)?([^<\s]+)(<\/em>)?/g,(m,a,w,b)=>`${a||''}<span class="w">${w}</span>${b||''}`);
+const line=$('finLine');
+line.innerHTML=[['Вдячність\u00a0—',0],['це вибір.',1]].map(([t,g])=>`<span class="ln" aria-hidden="true">${g?'<em>':''}${t.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ')}${g?'</em>':''}</span>`).join('');
+/* the line fills the screen: widest row ≈ 88% of the width, both rows ≤ 62% of the height */
+function fitEnd(){line.style.fontSize='100px';const w=line.scrollWidth||1,h=line.scrollHeight||1;line.style.fontSize=Math.min(100*.88*innerWidth/w,100*.62*innerHeight/h).toFixed(1)+'px'}
 const cards=[...document.querySelectorAll('.card')],cimgs=cards.map(c=>c.firstElementChild),frames=[...document.querySelectorAll('.sframe')];
 const dotBtns=[...$('dots').children];
 
@@ -136,6 +140,7 @@ function build(){
   cimgs.forEach((m,i)=>gsap.set(m,{xPercent:i?-9:0}));
   gsap.set(frames,{y:innerHeight,rotate:i=>i%2?4:-4});
   gsap.set('#finImg',{clipPath:'inset(28% 22% round 28px)'});
+  fitEnd();
   gsap.set(line.querySelectorAll('.w'),{yPercent:110,opacity:0});
   gsap.set('#orn b',{scaleX:0});gsap.set('#orn i',{scale:0});
 
